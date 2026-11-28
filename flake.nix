@@ -40,8 +40,9 @@
           checks = {
             defaultPackage = self.packages.${system}.default;
             nixosStablePackage = pkgsStable.nix-prefetch-github;
-            nix-prefetch-github-python311 = pkgs.python311.pkgs.nix-prefetch-github;
             nix-prefetch-github-python312 = pkgs.python312.pkgs.nix-prefetch-github;
+            nix-prefetch-github-python313 = pkgs.python313.pkgs.nix-prefetch-github;
+            nix-prefetch-github-python314 = pkgs.python314.pkgs.nix-prefetch-github;
             black-check = pkgs.runCommand "black-nix-prefetch-github" { } ''
               cd ${self}
               ${python.pkgs.black}/bin/black --check .
@@ -49,7 +50,9 @@
             '';
             mypy-check = pkgs.runCommand "mypy-nix-prefetch-github" { } ''
               cd ${self}
-              ${python.pkgs.mypy}/bin/mypy nix_prefetch_github tests
+              ${python.pkgs.mypy}/bin/mypy \
+                  --cache-dir "$TMPDIR/mypy-cache" \
+                  nix_prefetch_github tests
               mkdir $out
             '';
             isort-check = pkgs.runCommand "isort-nix-prefetch-github" { } ''

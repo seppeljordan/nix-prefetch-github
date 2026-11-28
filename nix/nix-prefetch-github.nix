@@ -22,6 +22,9 @@ buildPythonPackage {
   ];
   src = ../.;
   pyproject = true;
+  postPatch = ''
+    echo "${version}-dev" > nix_prefetch_github/VERSION
+  '';
   nativeBuildInputs = [
     sphinxHook
     sphinx-argparse
@@ -48,5 +51,5 @@ buildPythonPackage {
     "man"
   ];
   sphinxRoot = "docs";
-  DISABLED_TESTS = "network requires_nix_build";
+  env.DISABLED_TESTS = "network requires_nix_build";
 }
