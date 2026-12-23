@@ -60,7 +60,7 @@ class GithubAPI(Protocol):
     ) -> Optional[str]: ...
 
     def get_commit_date(
-        self, repository: GithubRepository, commit_sha1_hash: str
+        self, repository: GithubRepository, commit_hash: str
     ) -> Optional[datetime]: ...
 
 

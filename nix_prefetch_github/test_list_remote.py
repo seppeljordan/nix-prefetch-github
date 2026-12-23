@@ -59,3 +59,28 @@ cffdbcb3351f500b5ca8867a65261443b576b215	refs/tags/v2.0
 
     def test_full_ref_name_returns_none_for_invalid_refs(self) -> None:
         assert self.remote_list.full_ref_name("blabla") is None
+
+
+class Sha256ListRemoteTests(TestCase):
+    SHA256_COMMIT = "997a72ecb387ff8b455a5fb60b100c752eebc48c5c78d50fb797765d8e9e43d6"
+
+    def setUp(self) -> None:
+        self.output = f"""From https://github.com/example/sha256-repo.git
+ref: refs/heads/main\tHEAD
+{self.SHA256_COMMIT}\tHEAD
+{self.SHA256_COMMIT}\trefs/heads/main
+{self.SHA256_COMMIT}\trefs/tags/v1.0
+"""
+        self.remote_list = ListRemote.from_git_ls_remote_output(self.output)
+
+    def test_contains_main_branch_with_sha256_oid(self) -> None:
+        assert self.remote_list.branch("main") == self.SHA256_COMMIT
+
+    def test_contains_head_symref(self) -> None:
+        assert self.remote_list.symref("HEAD") == "main"
+
+    def test_contains_tag_with_sha256_oid(self) -> None:
+        assert self.remote_list.tag("v1.0") == self.SHA256_COMMIT
+
+    def test_full_ref_name_resolves_sha256_oid(self) -> None:
+        assert self.remote_list.full_ref_name("refs/heads/main") == self.SHA256_COMMIT

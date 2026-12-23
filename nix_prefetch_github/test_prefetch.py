@@ -59,6 +59,58 @@ class PrefetcherTests(TestCase):
             lambda result: result.rev == expected_revision,
         )
 
+    def test_can_prefetch_revision_by_its_sha256_id(self) -> None:
+        expected_revision = (
+            "997a72ecb387ff8b455a5fb60b100c752eebc48c5c78d50fb797765d8e9e43d6"
+        )
+        self.assertSuccess(
+            self.prefetch_repository(revision=expected_revision),
+            lambda result: result.rev == expected_revision,
+        )
+
+    def test_can_prefetch_sha256_revision_without_revision_index(self) -> None:
+        expected_revision = (
+            "997a72ecb387ff8b455a5fb60b100c752eebc48c5c78d50fb797765d8e9e43d6"
+        )
+        self.revision_index_factory.revision_index = None
+        self.assertSuccess(
+            self.prefetch_repository(revision=expected_revision),
+            lambda result: result.rev == expected_revision,
+        )
+
+    def test_cannot_prefetch_hexadecimal_revision_of_unsupported_length(self) -> None:
+        invalid_revisions = [
+            "a" * 39,
+            "a" * 41,
+            "a" * 63,
+            "a" * 65,
+            "A" * 64,
+            "a" * 64 + "\n",
+        ]
+        for revision in invalid_revisions:
+            with self.subTest(revision=revision):
+                result = self.prefetch_repository(revision=revision)
+                self.assertFailure(
+                    result,
+                    lambda f: f.reason
+                    == PrefetchFailure.Reason.unable_to_locate_revision,
+                )
+
+    def test_return_sha256_revision_from_revision_index(self) -> None:
+        expected_revision = (
+            "997a72ecb387ff8b455a5fb60b100c752eebc48c5c78d50fb797765d8e9e43d6"
+        )
+        self.revision_index_factory.revision_index = RevisionIndexImpl(
+            ListRemote(
+                symrefs={"HEAD": "refs/heads/main"},
+                heads={"main": expected_revision},
+            )
+        )
+        self.assertSuccess(
+            self.prefetch_repository(),
+            lambda result: result.rev == expected_revision,
+        )
+
     def assertSuccess(
         self,
         result: PrefetchResult,

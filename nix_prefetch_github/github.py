@@ -31,9 +31,9 @@ class GithubAPIImpl:
         return response_json.get("tag_name")
 
     def get_commit_date(
-        self, repository: GithubRepository, commit_sha1_hash: str
+        self, repository: GithubRepository, commit_hash: str
     ) -> Optional[datetime]:
-        url = f"https://api.github.com/repos/{repository.owner}/{repository.name}/commits/{commit_sha1_hash}"
+        url = f"https://api.github.com/repos/{repository.owner}/{repository.name}/commits/{commit_hash}"
         response_json = self._request_json_document(url)
         if response_json is None:
             return None

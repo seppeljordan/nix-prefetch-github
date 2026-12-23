@@ -28,4 +28,12 @@ class SriHash:
 
 
 def is_sha1_hash(text: str) -> bool:
-    return bool(re.match(r"^[0-9a-f]{40}$", text))
+    return bool(re.fullmatch(r"[0-9a-f]{40}", text))
+
+
+def is_sha256_hash(text: str) -> bool:
+    return bool(re.fullmatch(r"[0-9a-f]{64}", text))
+
+
+def is_commit_hash(text: str) -> bool:
+    return is_sha1_hash(text) or is_sha256_hash(text)
