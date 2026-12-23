@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from nix_prefetch_github.hash import is_sha1_hash
+from nix_prefetch_github.hash import is_commit_hash
 from nix_prefetch_github.interfaces import (
     GithubRepository,
     PrefetchedRepository,
@@ -61,7 +61,7 @@ class PrefetcherImpl:
         )
 
     def _is_proper_revision_hash(self, revision: str) -> bool:
-        return is_sha1_hash(revision)
+        return is_commit_hash(revision)
 
     def _detect_revision(
         self, repository: GithubRepository, revision: Optional[str]

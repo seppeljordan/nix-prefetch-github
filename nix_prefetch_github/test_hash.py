@@ -1,6 +1,11 @@
 from unittest import TestCase
 
-from nix_prefetch_github.hash import SriHash
+from nix_prefetch_github.hash import (
+    SriHash,
+    is_commit_hash,
+    is_sha1_hash,
+    is_sha256_hash,
+)
 
 
 class SriHashTests(TestCase):
@@ -65,3 +70,95 @@ class SriHashTests(TestCase):
             with self.subTest(example):
                 with self.assertRaises(ValueError):
                     SriHash.from_text(example)
+
+
+class CommitHashTests(TestCase):
+    VALID_SHA1 = "4840fbf9ebd246d334c11335fc85747013230b05"
+    VALID_SHA256 = "997a72ecb387ff8b455a5fb60b100c752eebc48c5c78d50fb797765d8e9e43d6"
+
+    def test_is_sha1_hash_accepts_valid_sha1_hashes(self) -> None:
+        examples = [
+            self.VALID_SHA1,
+            "0" * 40,
+            "f" * 40,
+        ]
+        for example in examples:
+            with self.subTest(example=example):
+                self.assertTrue(is_sha1_hash(example))
+
+    def test_is_sha1_hash_rejects_invalid_strings(self) -> None:
+        examples = [
+            "",
+            "HEAD",
+            "a" * 39,
+            "a" * 41,
+            "a" * 64,
+            self.VALID_SHA256,
+            "A" * 40,
+            "g" * 40,
+            " " + "a" * 40,
+            "a" * 40 + " ",
+            "a" * 40 + "\n",
+        ]
+        for example in examples:
+            with self.subTest(example=example):
+                self.assertFalse(is_sha1_hash(example))
+
+    def test_is_sha256_hash_accepts_valid_sha256_hashes(self) -> None:
+        examples = [
+            self.VALID_SHA256,
+            "0" * 64,
+            "f" * 64,
+        ]
+        for example in examples:
+            with self.subTest(example=example):
+                self.assertTrue(is_sha256_hash(example))
+
+    def test_is_sha256_hash_rejects_invalid_strings(self) -> None:
+        examples = [
+            "",
+            "HEAD",
+            "a" * 40,
+            self.VALID_SHA1,
+            "a" * 63,
+            "a" * 65,
+            "A" * 64,
+            "g" * 64,
+            " " + "a" * 64,
+            "a" * 64 + " ",
+            "a" * 64 + "\n",
+        ]
+        for example in examples:
+            with self.subTest(example=example):
+                self.assertFalse(is_sha256_hash(example))
+
+    def test_is_commit_hash_accepts_sha1_and_sha256_hashes(self) -> None:
+        examples = [
+            self.VALID_SHA1,
+            self.VALID_SHA256,
+            "0" * 40,
+            "f" * 64,
+        ]
+        for example in examples:
+            with self.subTest(example=example):
+                self.assertTrue(is_commit_hash(example))
+
+    def test_is_commit_hash_rejects_invalid_strings(self) -> None:
+        examples = [
+            "",
+            "HEAD",
+            "a" * 39,
+            "a" * 41,
+            "a" * 63,
+            "a" * 65,
+            "a" * 104,
+            "A" * 40,
+            "A" * 64,
+            "g" * 40,
+            "g" * 64,
+            "a" * 40 + "\n",
+            "a" * 64 + "\n",
+        ]
+        for example in examples:
+            with self.subTest(example=example):
+                self.assertFalse(is_commit_hash(example))

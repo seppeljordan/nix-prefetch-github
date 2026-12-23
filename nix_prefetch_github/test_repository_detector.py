@@ -7,6 +7,7 @@ from logging import getLogger
 from unittest import TestCase
 
 from nix_prefetch_github.command.command_runner import CommandRunnerImpl
+from nix_prefetch_github.hash import is_sha256_hash
 from nix_prefetch_github.interfaces import GithubRepository
 from nix_prefetch_github.repository_detector import (
     RepositoryDetectorImpl,
@@ -15,9 +16,11 @@ from nix_prefetch_github.repository_detector import (
 
 
 class GitTestCase(TestCase):
+    git_init_command: str = "git init"
+
     def setUp(self) -> None:
         self.tmpdir = tempfile.mkdtemp()
-        self.run_command("git init")
+        self.run_command(self.git_init_command)
         self.run_command("git config user.name 'test user'")
         self.run_command("git config user.email test@email.test")
         self.stream = StringIO()
@@ -86,6 +89,19 @@ class DetectRevisionTests(GitTestCase):
         self.run_command("git add test.txt")
         self.run_command("git commit -a -m 'test commit'")
         self.assertIsNotNone(self.detector.get_current_revision(self.tmpdir))
+
+
+class DetectRevisionInSha256RepositoryTests(GitTestCase):
+    git_init_command: str = "git init --object-format=sha256"
+
+    def test_for_sha256_repo_with_commit_returns_sha256_hash(self) -> None:
+        self.run_command("touch test.txt")
+        self.run_command("git add test.txt")
+        self.run_command("git commit -a -m 'test commit'")
+        revision = self.detector.get_current_revision(self.tmpdir)
+        self.assertIsNotNone(revision)
+        assert revision is not None
+        self.assertTrue(is_sha256_hash(revision))
 
 
 class DetectGithubRepositoryFromRemoteUrlTests(TestCase):

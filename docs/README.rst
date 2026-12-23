@@ -217,6 +217,9 @@ v8.0.0 (not released yet)
   ``nix-prefetch-git`` and ``nix-prefetch=url`` available in their PATH.
 - Meta information the program outputs now contains the store path of
   prefetched repositories.
+- Support SHA-256 Git commit hashes (64 hexadecimal characters) as
+  revisions (e.g. ``--rev`` and ``nix-prefetch-github-directory`` in
+  SHA-256 repositories).
 
 v7.1.0
 ------
